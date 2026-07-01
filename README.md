@@ -3,9 +3,34 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-sqs-queue-redrive-allow-policy-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-sqs-queue-redrive-allow-policy-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom for an AWS SQS Queue Redrive Allow Policy — controls which source queues are permitted to use this queue as their dead-letter queue (DLQ).
 
-Terraform atom: AWS SQS Queue Redrive Allow Policy - controls which queues can use this as a DLQ.
+## Features
+
+- Manages an `aws_sqs_queue_redrive_allow_policy` on a target (DLQ) queue.
+- Supports all three redrive permission modes: `allowAll`, `denyAll`, and `byQueue`.
+- In `byQueue` mode, restricts DLQ usage to an explicit list of source queue ARNs.
+- Full [tf-label](https://github.com/PlatformStackPulse/tf-label) context support (`namespace`, `stage`, `name`, `enabled`, …) for consistent naming and conditional creation.
+- `enabled = false` creates zero resources (safe toggling in shared stacks).
+
+## Usage
+
+```hcl
+module "redrive_allow_policy" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-sqs-queue-redrive-allow-policy-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "orders-dlq"
+
+  # Required: URL of the DLQ this policy is attached to
+  queue_url = module.orders_dlq.queue_url
+
+  # Restrict which source queues may use this DLQ
+  redrive_permission = "byQueue"
+  source_queue_arns  = [module.orders_queue.arn]
+}
+```
 
 ## Module Documentation
 
@@ -66,3 +91,22 @@ Terraform atom: AWS SQS Queue Redrive Allow Policy - controls which queues can u
 |------|-------------|
 | <a name="output_enabled"></a> [enabled](#output\_enabled) | Whether the module is enabled |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform native test framework with a mock AWS provider (no real AWS calls), asserting on plan-known values only.
+
+```bash
+# Unit tests (mock provider, no credentials required)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+```
+
+Integration tests (real AWS, credentials required) live under `tests/integration` and run with:
+
+```bash
+terraform test -test-directory=tests/integration
+```
