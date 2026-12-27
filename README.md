@@ -23,7 +23,7 @@ Terraform atom for an AWS SQS Queue Redrive Allow Policy — controls which sour
 
 ```hcl
 module "redrive_allow_policy" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-sqs-queue-redrive-allow-policy-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-sqs-queue-redrive-allow-policy-aws.git?ref=v1.1.0"
 
   namespace = "eg"
   stage     = "prod"
